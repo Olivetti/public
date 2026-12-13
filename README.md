@@ -7,7 +7,7 @@
 - [slping v1.0         ](https://github.com/Olivetti/public/raw/master/slping)
 - [watch-ip v1.0       ](https://github.com/Olivetti/public/raw/master/watch-ip)
 - [yt-tool v1.0        ](https://github.com/Olivetti/public/raw/master/yt-tool.js)
-- [ka-übersicht v1.0   ](https://github.com/Olivetti/public/raw/master/kleinanzeigen-uebersicht.user.js)
+- [ka-übersicht v1.0.1 ](https://github.com/Olivetti/public/raw/master/kleinanzeigen-uebersicht.user.js)
 - [ka-verlängern v1.0  ](https://github.com/Olivetti/public/raw/master/kleinanzeigen-verlaengern.user.js)
 -
 - [avx-turbo           ](https://github.com/Olivetti/public/raw/master/avx-turbo.tar.gz)

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kleinanzeigen: Gesamtübersicht aller Anzeigen
 // @namespace    https://github.com/Olivetti/public
-// @version      1.0.0
+// @version      1.0.1
 // @description  Blättert durch alle Seiten von "Meine Anzeigen" und zeigt alle Anzeigen in einer Übersicht mit Suche, Filter "verlängerbar" und Sortierung nach Ablaufdatum.
 // @match        https://www.kleinanzeigen.de/m-meine-anzeigen*
 // @match        https://kleinanzeigen.de/m-meine-anzeigen*
@@ -69,10 +69,16 @@
     const text = card.innerText || '';
     const link = [...card.querySelectorAll('a[href]')].find((a) => /\/s-anzeige\//.test(a.href));
     const heading = card.querySelector('h1,h2,h3,h4');
-    const title =
+    const rawTitle = (
       (heading && heading.textContent.trim()) ||
       (link && link.textContent.trim()) ||
-      text.split('\n').map((s) => s.trim()).find((s) => s.length > 3) || '(ohne Titel)';
+      text.split('\n').map((s) => s.trim()).find((s) => s.length > 3) || '(ohne Titel)'
+    ).replace(/\s+/g, ' ');
+    // Unsichtbare Präfixe für Screenreader ("Reserviert •", "Anzeige ") vom Titel trennen
+    const reserved = /^Reserviert\b/i.test(rawTitle);
+    const title = rawTitle
+      .replace(/^Reserviert\s*[•·]?\s*/i, '')
+      .replace(/^Anzeige\s+/, '') || rawTitle;
     const priceEl = [...card.querySelectorAll('*')].find(
       (e) => e.children.length === 0 &&
         /^\d[\d.]*(,\d{2})?\s*€(\s*VB)?$/.test(e.textContent.trim()) &&
@@ -80,6 +86,7 @@
     );
     return {
       title,
+      reserved,
       href: link ? link.href : '',
       img: await imgOf(card),
       end: (text.match(/Endet am\s*([0-9.]+)/) || [])[1] || '',
@@ -224,11 +231,18 @@
       ].filter(Boolean).join(' · ');
       body.append(a, meta);
       r.append(im, body);
-      if (it.due) {
-        const badge = document.createElement('span');
-        badge.textContent = 'verlängerbar';
-        badge.style.cssText = 'margin-left:auto;background:#2d5a16;color:#c8f5a0;padding:2px 8px;border-radius:10px;font-size:12px';
-        r.appendChild(badge);
+      if (it.reserved || it.due) {
+        const badges = document.createElement('div');
+        badges.style.cssText = 'margin-left:auto;display:flex;gap:6px;flex:none';
+        const addBadge = (text, bg, fg) => {
+          const b = document.createElement('span');
+          b.textContent = text;
+          b.style.cssText = `background:${bg};color:${fg};padding:2px 8px;border-radius:10px;font-size:12px`;
+          badges.appendChild(b);
+        };
+        if (it.reserved) addBadge('reserviert', '#5a3d16', '#f5d9a0');
+        if (it.due) addBadge('verlängerbar', '#2d5a16', '#c8f5a0');
+        r.appendChild(badges);
       }
       return r;
     };
